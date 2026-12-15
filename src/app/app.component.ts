@@ -20,6 +20,22 @@ interface StoredProgress {
 }
 const STORAGE_KEY = 'interview-lab.progress.v1';
 const EMPTY_QUESTION_PROGRESS: QuestionProgress = { answer: '', score: null, checkedCriteria: [], updatedAt: null };
+const QUIZ_DISTRACTORS: Record<string, Record<Locale, string>> = {
+  'js-event-loop': { en: 'The browser drains microtasks only after it has painted the next frame.', ru: 'Браузер опустошает очередь microtasks только после отрисовки следующего кадра.' },
+  'js-closures': { en: 'A closure stores a snapshot of each referenced variable at function creation time.', ru: 'Замыкание сохраняет снимок каждой используемой переменной в момент создания функции.' },
+  'js-proxy': { en: 'Proxy traps can intercept direct access to JavaScript private class fields.', ru: 'Ловушки Proxy могут перехватывать прямой доступ к приватным полям JavaScript-класса.' },
+  'js-object-integrity': { en: 'Object.freeze recursively freezes every nested object in the object graph.', ru: 'Object.freeze рекурсивно замораживает все вложенные объекты.' },
+  'browser-rendering': { en: 'Changing transform always forces layout and paint for the affected element.', ru: 'Изменение transform всегда принудительно запускает layout и paint элемента.' },
+  'browser-storage': { en: 'The HttpOnly flag can prevent JavaScript from reading localStorage.', ru: 'Флаг HttpOnly может запретить JavaScript читать localStorage.' },
+  'ts-generics': { en: 'Generic type parameters remain available at runtime for validating API payloads.', ru: 'Generic-параметры типов остаются доступны в runtime для валидации API payloads.' },
+  'ts-runtime': { en: 'A TypeScript type assertion validates an untrusted JSON payload at runtime.', ru: 'Type assertion в TypeScript валидирует недоверенный JSON payload во время выполнения.' },
+  'angular-change-detection': { en: 'OnPush prevents a component from updating until the whole application reloads.', ru: 'OnPush запрещает обновление компонента до полной перезагрузки приложения.' },
+  'rxjs-sharing': { en: 'shareReplay always clears its cache as soon as the last subscriber unsubscribes.', ru: 'shareReplay всегда очищает кэш сразу после отписки последнего подписчика.' },
+  'architecture-microfrontends': { en: 'Making every dependency a shared singleton guarantees independent deployments.', ru: 'Превращение каждой зависимости в общий singleton гарантирует независимые деплои.' },
+  'performance-web-vitals': { en: 'Lab measurements alone fully represent real-user performance across devices.', ru: 'Одни только лабораторные измерения полностью отражают производительность у реальных пользователей на разных устройствах.' },
+  'testing-strategy': { en: 'End-to-end tests should verify every internal component method to maximize confidence.', ru: 'End-to-end тесты должны проверять каждый внутренний метод компонента для максимальной надёжности.' }
+};
+
 
 function loadProgress(): StoredProgress {
   const fallback: StoredProgress = {
@@ -234,7 +250,7 @@ export class AppComponent {
     const questionIndex = QUESTIONS.findIndex(item => item.id === question.id);
     const correctCount = 1 + (questionIndex % 3);
     const correct = question.keyPoints[this.locale()].slice(0, correctCount).map((text, index) => ({ id: 'c' + index, text, correct: true }));
-    const distractor = QUESTIONS[(questionIndex + 1) % QUESTIONS.length]?.keyPoints[this.locale()][0];
+    const distractor = QUIZ_DISTRACTORS[question.id]?.[this.locale()];
     const options = [...correct, ...(distractor ? [{ id: 'd0', text: distractor, correct: false }] : [])];
     const offset = questionIndex % options.length;
     return [...options.slice(offset), ...options.slice(0, offset)];
