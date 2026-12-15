@@ -1,6 +1,6 @@
 # Interview Lab
 
-Bilingual (English/Russian) senior frontend interview practice app built with standalone Angular components and a data-driven question bank.
+Bilingual (English/Russian) senior frontend interview practice app built with standalone Angular 22 components and a data-driven question bank.
 
 ## Features
 - Category-based curriculum with Senior/Staff difficulty filters.
@@ -10,10 +10,19 @@ Bilingual (English/Russian) senior frontend interview practice app built with st
 - Extensible question schema with AI Tooling and AI-powered IDE tracks scaffolded.
 
 ## Run locally
+
+Requires Node.js `^22.22.3` or `^24.15.0` and npm.
+
 ```bash
 npm install
 npm start
 ```
+
+## Deployment
+
+Every push to `main` builds the Angular 22 app and deploys it to GitHub Pages via GitHub Actions. The production build uses `/js-tests/` as its base path.
+
+Live site: https://bullwinkle.github.io/js-tests/
 
 ## Add questions
 Add an `InterviewQuestion` entry to `src/app/question-bank.ts`. Every question has a stable id, category, difficulty, estimated duration, tags and localized content for both locales.
