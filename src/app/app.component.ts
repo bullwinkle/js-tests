@@ -53,10 +53,6 @@ function loadProgress(): StoredProgress {
   imports: [FormsModule],
   template: `
     <div class="shell">
-        <style>
-          .mode-switch{display:flex;gap:4px;padding:4px;background:var(--surface-muted,#f1f2f4);border-radius:10px;align-self:flex-start}.mode-switch button{border:0;background:transparent;padding:8px 12px;border-radius:7px;font:inherit;cursor:pointer;color:inherit}.mode-switch button.active{background:var(--surface,#fff);box-shadow:0 1px 4px #00000018;font-weight:650}
-          .quiz-area{padding:24px;border-top:1px solid var(--border,#e7e7e7)}.quiz-options{display:grid;gap:10px;margin-top:18px}.quiz-option{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:15px;border:1px solid var(--border,#dedede);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer;line-height:1.5}.quiz-option.selected{border-color:var(--accent,#5268d8);background:color-mix(in srgb,var(--accent,#5268d8) 7%,transparent)}.quiz-option.correct-answer{border-color:#278653;background:#27865312}.quiz-option.wrong-answer{border-color:#c64c4c;background:#c64c4c12}.quiz-checkbox{width:19px;height:19px;flex:0 0 19px;border:1px solid currentColor;border-radius:5px;text-align:center;line-height:18px;font-size:13px}.quiz-mark{margin-left:auto;font-weight:700}.quiz-footer{display:flex;align-items:center;justify-content:space-between;margin-top:20px}.quiz-footer button:disabled{opacity:.45;cursor:not-allowed}.quiz-result{margin-top:20px;padding:16px;border-radius:12px;background:#c64c4c10;display:grid;gap:7px}.quiz-result.quiz-perfect{background:#27865312}.quiz-result p{margin:0}@media(max-width:700px){.mode-switch{order:3}.content-heading{flex-wrap:wrap}}
-        </style>
 
       <header class="topbar">
         <a class="brand" href="#" aria-label="Interview Lab home">
@@ -142,7 +138,7 @@ function loadProgress(): StoredProgress {
                 </div>
                 <div class="progress-track"><div class="progress-fill" [style.width.%]="progress()"></div></div>
                 <div class="question-body">
-                  <div class="question-label">{{ locale() === 'en' ? 'THE CHALLENGE' : 'ЗАДАЧА' }}</div>
+                  <div class="question-label">{{ mode() === 'quiz' ? (locale() === 'en' ? 'THE QUESTION' : 'ВОПРОС') : (locale() === 'en' ? 'THE CHALLENGE' : 'ЗАДАЧА') }}</div>
                   <h3>{{ mode() === 'quiz' ? quizPrompt() : question.prompt[locale()] }}</h3>
                   <div class="tags">@for (tag of question.tags; track tag) { <span>#{{ tag }}</span> }</div>
                 </div>
