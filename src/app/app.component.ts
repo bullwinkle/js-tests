@@ -172,7 +172,7 @@ function loadProgress(): StoredProgress {
                     @if (quizSubmitted()) {
                       <div class="quiz-result" [class.quiz-perfect]="quizIsPerfect()">
                         <strong>{{ quizIsPerfect() ? (locale() === 'en' ? 'All correct' : 'Всё верно') : (locale() === 'en' ? 'Not quite' : 'Не совсем') }}</strong>
-                        <span>{{ quizCorrectCount() }} / {{ quizOptions().filter(option => option.correct).length }} {{ locale() === 'en' ? 'correct options selected' : 'правильных вариантов выбрано' }}</span>
+                        <span>{{ quizCorrectCount() }} / {{ quizCorrectTotal() }} {{ locale() === 'en' ? 'correct options selected' : 'правильных вариантов выбрано' }}</span>
                         <p>{{ locale() === 'en' ? 'Review the highlighted options, then continue.' : 'Изучи подсвеченные варианты и переходи дальше.' }}</p>
                         <button class="reveal-button" (click)="resetQuiz()">{{ locale() === 'en' ? 'Try again' : 'Попробовать ещё раз' }}</button>
                       </div>
@@ -262,6 +262,7 @@ export class AppComponent {
     catch { return []; }
   });
   readonly quizSubmitted = computed(() => this.answer().startsWith('quiz:'));
+  readonly quizCorrectTotal = computed(() => this.quizOptions().filter(option => option.correct).length);
   readonly quizCorrectCount = computed(() => this.quizOptions().filter(option => option.correct && this.quizSelection().includes(option.id)).length);
   readonly quizIsPerfect = computed(() => this.quizSubmitted() && this.quizCorrectCount() === this.quizOptions().filter(option => option.correct).length && this.quizOptions().every(option => option.correct === this.quizSelection().includes(option.id)));
   readonly engineeringCategories = CATEGORIES.filter(category => category.group === 'engineering');
