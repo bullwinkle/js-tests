@@ -34,7 +34,7 @@ function loadProgress(): StoredProgress {
     return {
       ...fallback,
       locale: value.locale === 'ru' ? 'ru' : 'en',
-      selectedCategory: value.selectedCategory === 'all' || CATEGORIES.some(category => category.id === value.selectedCategory)
+      selectedCategory: value.selectedCategory && (value.selectedCategory === 'all' || CATEGORIES.some(category => category.id === value.selectedCategory))
         ? value.selectedCategory : 'all',
       difficulty: value.difficulty === 'Senior' || value.difficulty === 'Staff' ? value.difficulty : 'all',
       currentQuestionId: typeof value.currentQuestionId === 'string' ? value.currentQuestionId : null,
