@@ -143,7 +143,7 @@ function loadProgress(): StoredProgress {
                 <div class="progress-track"><div class="progress-fill" [style.width.%]="progress()"></div></div>
                 <div class="question-body">
                   <div class="question-label">{{ locale() === 'en' ? 'THE CHALLENGE' : 'ЗАДАЧА' }}</div>
-                  <h3>{{ question.prompt[locale()] }}</h3>
+                  <h3>{{ mode() === 'quiz' ? quizPrompt() : question.prompt[locale()] }}</h3>
                   <div class="tags">@for (tag of question.tags; track tag) { <span>#{{ tag }}</span> }</div>
                 </div>
                 @if (mode() === 'quiz') {
@@ -226,11 +226,18 @@ export class AppComponent {
   readonly QUESTIONS = QUESTIONS;
   readonly scoreOptions = [1, 2, 3, 4, 5] as const;
   readonly mode = signal<'quiz' | 'interview'>('quiz');
+  readonly quizPrompt = computed(() => {
+    const question = this.currentQuestion();
+    if (!question) return '';
+    const topic = question.tags.slice(0, 3).join(', ');
+    return this.locale() === 'en' ? `Which statements about ${topic} are correct?` : `Какие утверждения верны для темы: ${topic}?`;
+  });
   readonly quizOptions = computed<QuizOption[]>(() => {
     const question = this.currentQuestion();
     if (!question) return [];
-    const correct = question.keyPoints[this.locale()].slice(0, 3).map((text, index) => ({ id: 'c' + index, text, correct: true }));
     const questionIndex = QUESTIONS.findIndex(item => item.id === question.id);
+    const correctCount = 1 + (questionIndex % 3);
+    const correct = question.keyPoints[this.locale()].slice(0, correctCount).map((text, index) => ({ id: 'c' + index, text, correct: true }));
     const distractor = QUESTIONS[(questionIndex + 1) % QUESTIONS.length]?.keyPoints[this.locale()][0];
     const options = [...correct, ...(distractor ? [{ id: 'd0', text: distractor, correct: false }] : [])];
     const offset = questionIndex % options.length;
@@ -277,7 +284,7 @@ export class AppComponent {
   });
   readonly answer = computed(() => this.currentQuestionProgress().answer);
   readonly progress = computed(() => this.filteredQuestions().length ? ((this.currentIndex() + 1) / this.filteredQuestions().length) * 100 : 0);
-  readonly answeredCount = computed(() => Object.values(this.questionProgress()).filter(item => item.answer.trim().length > 0).length);
+  readonly answeredCount = computed(() => Object.values(this.questionProgress()).filter(item => item.answer.startsWith('quiz:') || (item.answer.trim().length > 0 && !item.answer.startsWith('draft:'))).length);
   readonly reviewedCount = computed(() => Object.values(this.questionProgress()).filter(item => item.score !== null).length);
   readonly averageScore = computed(() => {
     const scores = Object.values(this.questionProgress()).map(item => item.score).filter((score): score is number => score !== null);
