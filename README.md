@@ -5,7 +5,7 @@ Bilingual (English/Russian) senior frontend interview practice app built with st
 ## Features
 - Category-based curriculum with Senior/Staff difficulty filters.
 - English and Russian UI, prompts, follow-ups, evaluation rubrics and reference notes.
-- Free-form answer workspace with a self-review mode.
+- Free-form answer workspace with autosaved drafts per question.\n- Local progress dashboard: answered/reviewed counts and average self-assessment score.\n- Self-review rubric with per-criterion checkmarks and a 1–5 score.\n- Automatic persistence in browser localStorage; resume after reload on the same browser/device.
 - Responsive layout and keyboard-visible focus states.
 - Extensible question schema with AI Tooling and AI-powered IDE tracks scaffolded.
 
@@ -20,7 +20,7 @@ npm start
 
 ## Deployment
 
-Every push to `main` builds the Angular 22 app and deploys it to GitHub Pages via GitHub Actions. The production build uses `/js-tests/` as its base path.
+Every push to `main` builds the Angular 22 app and deploys it to GitHub Pages via GitHub Actions. The production build uses `/js-tests/` as its base path. User progress is stored locally in the browser and is not synced between devices.
 
 Live site: https://bullwinkle.github.io/js-tests/
 
@@ -30,7 +30,7 @@ Add an `InterviewQuestion` entry to `src/app/question-bank.ts`. Every question h
 Add categories to `CATEGORIES`; the UI groups engineering and AI tracks automatically. AI tracks intentionally show an empty state until their question sets are authored.
 
 ## Next milestones
-Answer persistence, user accounts, spaced repetition, timed mock interviews, AI-assisted answer evaluation and an admin/content workflow.
+Cloud sync/user accounts, spaced repetition, timed mock interviews, AI-assisted answer evaluation and an admin/content workflow.
 
 
 ## Content reference
