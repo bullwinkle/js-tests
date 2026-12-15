@@ -22,3 +22,7 @@ Add categories to `CATEGORIES`; the UI groups engineering and AI tracks automati
 
 ## Next milestones
 Answer persistence, user accounts, spaced repetition, timed mock interviews, AI-assisted answer evaluation and an admin/content workflow.
+
+
+## Content reference
+The initial topic map is informed by the [ITVDN JavaScript interview question collection](https://itvdn.com/ru/blog/article/300-js) (published in 2021). Prompts in this project are curated, rewritten and modernized for senior-level frontend practice rather than reproduced as a verbatim copy. The source is broad and includes topics outside the current frontend-focused track.
