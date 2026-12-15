@@ -20,21 +20,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24.15.0
-
       - name: Install dependencies
-        run: npm install
-
-      - name: Build Angular application
-        run: npm run build -- --base-href /js-tests/
-
+        run: npm install --no-audit --no-fund
+      - name: Build Angular 22 application
+        run: npm run build -- --configuration production --base-href /js-tests/
       - name: Prepare Pages artifact
         run: touch dist/interview-lab/browser/.nojekyll
-
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
