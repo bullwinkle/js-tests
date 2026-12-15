@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { CATEGORIES, CategoryId, InterviewQuestion, Locale, QUESTIONS } from './question-bank';
 
 type DifficultyFilter = 'all' | 'Senior' | 'Staff';
+interface QuizOption { id: string; text: string; correct: boolean; }
 interface QuestionProgress {
   answer: string;
   score: number | null;
@@ -52,6 +53,11 @@ function loadProgress(): StoredProgress {
   imports: [FormsModule],
   template: `
     <div class="shell">
+        <style>
+          .mode-switch{display:flex;gap:4px;padding:4px;background:var(--surface-muted,#f1f2f4);border-radius:10px;align-self:flex-start}.mode-switch button{border:0;background:transparent;padding:8px 12px;border-radius:7px;font:inherit;cursor:pointer;color:inherit}.mode-switch button.active{background:var(--surface,#fff);box-shadow:0 1px 4px #00000018;font-weight:650}
+          .quiz-area{padding:24px;border-top:1px solid var(--border,#e7e7e7)}.quiz-options{display:grid;gap:10px;margin-top:18px}.quiz-option{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:15px;border:1px solid var(--border,#dedede);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer;line-height:1.5}.quiz-option.selected{border-color:var(--accent,#5268d8);background:color-mix(in srgb,var(--accent,#5268d8) 7%,transparent)}.quiz-option.correct-answer{border-color:#278653;background:#27865312}.quiz-option.wrong-answer{border-color:#c64c4c;background:#c64c4c12}.quiz-checkbox{width:19px;height:19px;flex:0 0 19px;border:1px solid currentColor;border-radius:5px;text-align:center;line-height:18px;font-size:13px}.quiz-mark{margin-left:auto;font-weight:700}.quiz-footer{display:flex;align-items:center;justify-content:space-between;margin-top:20px}.quiz-footer button:disabled{opacity:.45;cursor:not-allowed}.quiz-result{margin-top:20px;padding:16px;border-radius:12px;background:#c64c4c10;display:grid;gap:7px}.quiz-result.quiz-perfect{background:#27865312}.quiz-result p{margin:0}@media(max-width:700px){.mode-switch{order:3}.content-heading{flex-wrap:wrap}}
+        </style>
+
       <header class="topbar">
         <a class="brand" href="#" aria-label="Interview Lab home">
           <span class="brand-mark">i<span>.</span></span><span>interview<span class="brand-muted">lab</span></span>
@@ -113,6 +119,7 @@ function loadProgress(): StoredProgress {
                 <h2>{{ selectedCategoryLabel() }}</h2>
                 <p>{{ locale() === 'en' ? 'Choose a question. Think it through. Explain your reasoning.' : 'Выбери вопрос. Продумай ответ. Объясни ход рассуждений.' }}</p>
               </div>
+              <div class="mode-switch"><button [class.active]="mode() === 'quiz'" (click)="setMode('quiz')">{{ locale() === 'en' ? 'Test' : 'Тест' }}</button><button [class.active]="mode() === 'interview'" (click)="setMode('interview')">{{ locale() === 'en' ? 'Interview' : 'Собеседование' }}</button></div>
               <button class="shuffle-button" (click)="shuffleQuestion()" [disabled]="filteredQuestions().length < 2"><span>⤨</span>{{ locale() === 'en' ? 'Surprise me' : 'Случайный вопрос' }}</button>
             </div>
             <div class="filter-row">
@@ -139,14 +146,38 @@ function loadProgress(): StoredProgress {
                   <h3>{{ question.prompt[locale()] }}</h3>
                   <div class="tags">@for (tag of question.tags; track tag) { <span>#{{ tag }}</span> }</div>
                 </div>
+                @if (mode() === 'quiz') {
+                  <section class="quiz-area">
+                    <div class="answer-heading"><label>{{ locale() === 'en' ? 'SELECT ALL CORRECT ANSWERS' : 'ОТМЕТЬ ВСЕ ПРАВИЛЬНЫЕ ОТВЕТЫ' }}</label><span>{{ locale() === 'en' ? 'One or more options may be correct' : 'Правильных вариантов может быть несколько' }}</span></div>
+                    <div class="quiz-options">
+                      @for (option of quizOptions(); track option.id) {
+                        <button type="button" class="quiz-option" [class.selected]="quizSelection().includes(option.id)" [class.correct-answer]="quizSubmitted() && option.correct" [class.wrong-answer]="quizSubmitted() && quizSelection().includes(option.id) && !option.correct" [disabled]="quizSubmitted()" (click)="toggleQuizOption(option.id)">
+                          <span class="quiz-checkbox">{{ quizSelection().includes(option.id) ? '✓' : '' }}</span><span>{{ option.text }}</span>
+                          @if (quizSubmitted()) { <span class="quiz-mark">{{ option.correct ? '✓' : (quizSelection().includes(option.id) ? '×' : '') }}</span> }
+                        </button>
+                      }
+                    </div>
+                    @if (quizSubmitted()) {
+                      <div class="quiz-result" [class.quiz-perfect]="quizIsPerfect()">
+                        <strong>{{ quizIsPerfect() ? (locale() === 'en' ? 'All correct' : 'Всё верно') : (locale() === 'en' ? 'Not quite' : 'Не совсем') }}</strong>
+                        <span>{{ quizCorrectCount() }} / {{ quizOptions().filter(option => option.correct).length }} {{ locale() === 'en' ? 'correct options selected' : 'правильных вариантов выбрано' }}</span>
+                        <p>{{ locale() === 'en' ? 'Review the highlighted options, then continue.' : 'Изучи подсвеченные варианты и переходи дальше.' }}</p>
+                        <button class="reveal-button" (click)="resetQuiz()">{{ locale() === 'en' ? 'Try again' : 'Попробовать ещё раз' }}</button>
+                      </div>
+                    } @else {
+                      <div class="quiz-footer"><span>{{ quizSelection().length }} {{ locale() === 'en' ? 'selected' : 'выбрано' }}</span><button class="next-button" [disabled]="quizSelection().length === 0" (click)="submitQuiz()">{{ locale() === 'en' ? 'Check answer' : 'Проверить ответ' }} →</button></div>
+                    }
+                  </section>
+                } @else {
                 <div class="answer-area">
                   <div class="answer-heading"><label for="answer">{{ locale() === 'en' ? 'YOUR ANSWER' : 'ТВОЙ ОТВЕТ' }}</label><span>{{ locale() === 'en' ? 'Think out loud · Structure your reasoning' : 'Рассуждай вслух · Структурируй ответ' }}</span></div>
-                  <textarea id="answer" [ngModel]="answer()" (ngModelChange)="updateAnswer($event)" [placeholder]="locale() === 'en' ? 'Start with the mental model, then explain the mechanics. Use examples where they add clarity…' : 'Начни с ментальной модели, затем объясни механику. Используй примеры кода, если они помогают…'"></textarea>
+                  <textarea id="answer" [ngModel]="answer().startsWith('quiz:') || answer().startsWith('draft:') ? '' : answer()" (ngModelChange)="updateAnswer($event)" [placeholder]="locale() === 'en' ? 'Start with the mental model, then explain the mechanics. Use examples where they add clarity…' : 'Начни с ментальной модели, затем объясни механику. Используй примеры кода, если они помогают…'"></textarea>
                   <div class="answer-footer"><span>{{ answer().trim().length }} {{ locale() === 'en' ? 'characters' : 'символов' }} · {{ locale() === 'en' ? 'auto-saved' : 'сохранено автоматически' }}</span>
                     <button class="reveal-button" (click)="toggleEvaluation()">{{ showEvaluation() ? (locale() === 'en' ? 'Hide self-review' : 'Скрыть самооценку') : (locale() === 'en' ? 'Review my answer ↗' : 'Оценить мой ответ ↗') }}</button>
                   </div>
                 </div>
-                @if (showEvaluation()) {
+                }
+                @if (mode() === 'interview' && showEvaluation()) {
                   <div class="evaluation-panel">
                     <div class="evaluation-title"><span>◎</span><div><strong>{{ locale() === 'en' ? 'Self-review rubric' : 'Критерии самооценки' }}</strong><small>{{ locale() === 'en' ? 'Check each point your answer covers, then give yourself a score.' : 'Отметь пункты, которые раскрыл в ответе, затем поставь себе оценку.' }}</small></div></div>
                     <div class="rubric-list">
@@ -169,10 +200,12 @@ function loadProgress(): StoredProgress {
                     }
                   </div>
                 }
+                @if (mode() === 'interview') {
                 <div class="followups">
                   <button class="followup-toggle" (click)="toggleFollowUps()"><span>＋</span>{{ locale() === 'en' ? 'Dig deeper — follow-up questions' : 'Углубиться — дополнительные вопросы' }}<span class="followup-count">{{ question.followUps[locale()].length }}</span><span class="chevron" [class.rotated]="showFollowUps()">⌄</span></button>
                   @if (showFollowUps()) { <ol>@for (followUp of question.followUps[locale()]; track followUp) { <li>{{ followUp }}</li> }</ol> }
                 </div>
+                }
                 <div class="card-actions">
                   <button class="previous-button" (click)="previousQuestion()" [disabled]="currentIndex() === 0">← {{ locale() === 'en' ? 'Previous' : 'Назад' }}</button>
                   <button class="next-button" (click)="nextQuestion()">{{ currentIndex() === filteredQuestions().length - 1 ? (locale() === 'en' ? 'Back to first question' : 'К первому вопросу') : (locale() === 'en' ? 'Next question' : 'Следующий вопрос') }} <span>→</span></button>
@@ -192,6 +225,26 @@ function loadProgress(): StoredProgress {
 export class AppComponent {
   readonly QUESTIONS = QUESTIONS;
   readonly scoreOptions = [1, 2, 3, 4, 5] as const;
+  readonly mode = signal<'quiz' | 'interview'>('quiz');
+  readonly quizOptions = computed<QuizOption[]>(() => {
+    const question = this.currentQuestion();
+    if (!question) return [];
+    const correct = question.keyPoints[this.locale()].slice(0, 3).map((text, index) => ({ id: 'c' + index, text, correct: true }));
+    const questionIndex = QUESTIONS.findIndex(item => item.id === question.id);
+    const distractor = QUESTIONS[(questionIndex + 1) % QUESTIONS.length]?.keyPoints[this.locale()][0];
+    const options = [...correct, ...(distractor ? [{ id: 'd0', text: distractor, correct: false }] : [])];
+    const offset = questionIndex % options.length;
+    return [...options.slice(offset), ...options.slice(0, offset)];
+  });
+  readonly quizSelection = computed<string[]>(() => {
+    const raw = this.answer();
+    if (!raw.startsWith('quiz:') && !raw.startsWith('draft:')) return [];
+    try { const parsed: unknown = JSON.parse(raw.slice(raw.indexOf(':') + 1)); return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : []; }
+    catch { return []; }
+  });
+  readonly quizSubmitted = computed(() => this.answer().startsWith('quiz:'));
+  readonly quizCorrectCount = computed(() => this.quizOptions().filter(option => option.correct && this.quizSelection().includes(option.id)).length);
+  readonly quizIsPerfect = computed(() => this.quizSubmitted() && this.quizCorrectCount() === this.quizOptions().filter(option => option.correct).length && this.quizOptions().every(option => option.correct === this.quizSelection().includes(option.id)));
   readonly engineeringCategories = CATEGORIES.filter(category => category.group === 'engineering');
   readonly aiCategories = CATEGORIES.filter(category => category.group === 'ai');
   private readonly restored = loadProgress();
@@ -254,6 +307,15 @@ export class AppComponent {
     const icons: Record<CategoryId, string> = { javascript: 'JS', browser: '◉', typescript: 'TS', angular: '△', architecture: '⌘', performance: '↗', testing: '✓', 'ai-tooling': '✳', 'ai-ide': '⌘' };
     return icons[category];
   }
+  setMode(mode: 'quiz' | 'interview'): void { this.mode.set(mode); this.showEvaluation.set(false); this.showFollowUps.set(false); }
+  toggleQuizOption(id: string): void {
+    if (this.quizSubmitted()) return;
+    const selected = this.quizSelection();
+    const next = selected.includes(id) ? selected.filter(value => value !== id) : [...selected, id];
+    this.updateCurrentProgress({ answer: 'draft:' + JSON.stringify(next) });
+  }
+  submitQuiz(): void { if (this.quizSelection().length) this.updateCurrentProgress({ answer: 'quiz:' + JSON.stringify(this.quizSelection()) }); }
+  resetQuiz(): void { this.updateCurrentProgress({ answer: 'draft:[]' }); }
   updateAnswer(answer: string): void { this.updateCurrentProgress({ answer }); }
   isCriterionChecked(index: number): boolean { return this.currentQuestionProgress().checkedCriteria.includes(index); }
   checkedCriteriaCount(): number { return this.currentQuestionProgress().checkedCriteria.length; }
@@ -265,6 +327,7 @@ export class AppComponent {
   setScore(score: number): void { this.updateCurrentProgress({ score }); }
   statusLabel(): string {
     const item = this.currentQuestionProgress();
+    if (item.answer.startsWith('quiz:')) return this.locale() === 'en' ? 'ANSWERED' : 'ОТВЕЧЕНО';
     if (item.score !== null) return this.locale() === 'en' ? 'REVIEWED' : 'ОЦЕНЕНО';
     if (item.answer.trim()) return this.locale() === 'en' ? 'IN PROGRESS' : 'В ПРОЦЕССЕ';
     return this.locale() === 'en' ? 'NOT STARTED' : 'НЕ НАЧАТО';
