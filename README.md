@@ -20,7 +20,7 @@ npm start
 
 ## Deployment
 
-Every push to `main` builds the Angular 22 app and deploys it to GitHub Pages via GitHub Actions. The production build uses `/js-tests/` as its base path. User progress is stored locally in the browser and is not synced between devices.
+Every push to `main` builds the Angular 22 app and deploys it to GitHub Pages via GitHub Actions. The production build uses `/js-tests/` as its base path. On first setup, open repository Settings → Pages and set Build and deployment → Source to GitHub Actions. User progress is stored locally in the browser and is not synced between devices.
 
 Live site: https://bullwinkle.github.io/js-tests/
 
